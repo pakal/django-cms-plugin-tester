@@ -1,11 +1,15 @@
-{% load cms_tags staticfiles sekizai_tags menu_tags %}
+{% load cms_tags menu_tags sekizai_tags %}<!DOCTYPE html>
 <html>
     <head>
+        <meta charset="utf-8">
         <title>DJANGO CMS PLUGIN TESTER</title>
+        {% block extra_head %}{% endblock %}
         {% render_block "css" %}
     </head>
     <body>
         {% cms_toolbar %}
+        <ul>{% show_menu 0 100 100 100 %}</ul>
+        {% language_chooser %}
         <h1>Here is your content, below:</h1>
         <div style="border: 1px solid blue">
             {% placeholder "content" %}

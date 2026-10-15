@@ -1,161 +1,143 @@
 """
-Django settings for test_project project.
+Django settings of the dummy django-cms project, to be extended by the settings of the tested plugin
+(eg. "from test_app.settings import *" then "INSTALLED_APPS += ['my_plugin']").
 
-For more information on this file, see
-https://docs.djangoproject.com/en/1.7/topics/settings/
-
-For the full list of settings and their values, see
-https://docs.djangoproject.com/en/1.7/ref/settings/
+Supports django 4.2+ and django-cms 3.11+. Unsuitable for production (DEBUG, hardcoded secret key...).
 """
 
-# Build paths inside the project like this: os.path.join(BASE_DIR, ...)
+import importlib.util
 import os
-BASE_DIR = os.path.dirname(os.path.dirname(__file__))
+import tempfile
 
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/1.7/howto/deployment/checklist/
+SECRET_KEY = "django-cms-plugin-tester-insecure-secret-key"
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'vi_7sf8s-^ue6c^7f)mcjhzi+aevn2g@#401ilm5you#l5wzn&'
-
-# SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ["localhost", "127.0.0.1", "[::1]"]
 
 SITE_ID = 1
 
-# Application definition
+INSTALLED_APPS = [
+    "django.contrib.admin",
+    "django.contrib.auth",
+    "django.contrib.contenttypes",
+    "django.contrib.sessions",
+    "django.contrib.messages",
+    "django.contrib.staticfiles",
+    "django.contrib.sites",
+    "cms",
+    "menus",
+    "treebeard",
+    "sekizai",
+    "test_app",
+]
 
-INSTALLED_APPS = (
-    'django.contrib.admin',
-    'django.contrib.auth',
-    'django.contrib.contenttypes',
-    'django.contrib.sessions',
-    'django.contrib.messages',
-    'django.contrib.staticfiles',
-    'django.contrib.sites',
-    
-    'cms', 
-    'menus',
-    'mptt',
-    'treebeard',
-    'sekizai',
-    
-    'test_app',
-)
+# Optional apps, enabled when installed
+for _app in ["djangocms_admin_style", "djangocms_versioning"]:
+    if importlib.util.find_spec(_app) is not None:
+        if _app == "djangocms_admin_style":
+            INSTALLED_APPS.insert(0, _app)  # must be before django.contrib.admin
+        else:
+            INSTALLED_APPS.append(_app)
 
-MIDDLEWARE_CLASSES = (
-    'django.contrib.sessions.middleware.SessionMiddleware',
-    'django.middleware.locale.LocaleMiddleware',
-    'django.middleware.common.CommonMiddleware',
-    'django.middleware.csrf.CsrfViewMiddleware',
-    'django.contrib.auth.middleware.AuthenticationMiddleware',
-    'django.contrib.auth.middleware.SessionAuthenticationMiddleware',
-    'django.contrib.messages.middleware.MessageMiddleware',
-    'django.middleware.clickjacking.XFrameOptionsMiddleware',
-    'django.contrib.sites.middleware.CurrentSiteMiddleware',
-    'cms.middleware.user.CurrentUserMiddleware',
-    'cms.middleware.page.CurrentPageMiddleware',
-    'cms.middleware.toolbar.ToolbarMiddleware',
-    'cms.middleware.language.LanguageCookieMiddleware',
-)
+MIDDLEWARE = [
+    "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.middleware.locale.LocaleMiddleware",
+    "django.middleware.common.CommonMiddleware",
+    "django.middleware.csrf.CsrfViewMiddleware",
+    "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "django.contrib.messages.middleware.MessageMiddleware",
+    "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "cms.middleware.user.CurrentUserMiddleware",
+    "cms.middleware.page.CurrentPageMiddleware",
+    "cms.middleware.toolbar.ToolbarMiddleware",
+    "cms.middleware.language.LanguageCookieMiddleware",
+]
 
-ROOT_URLCONF = 'test_app.urls'
+X_FRAME_OPTIONS = "SAMEORIGIN"  # django-cms edits pages in iframes
 
-WSGI_APPLICATION = 'test_app.wsgi.application'
+ROOT_URLCONF = "test_app.urls"
 
+WSGI_APPLICATION = "test_app.wsgi.application"
 
-# Database
-# https://docs.djangoproject.com/en/1.7/ref/settings/#databases
-
+# A temporary sqlite database by default, delete the file to start from scratch
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': os.environ.get("DJANGO_TEST_DB_PATH", os.path.join(BASE_DIR, 'sqlite3.db')),
+    "default": {
+        "ENGINE": "django.db.backends.sqlite3",
+        "NAME": os.environ.get("DJANGO_TEST_DB_PATH",
+                               os.path.join(tempfile.gettempdir(), "django_cms_plugin_tester.sqlite3")),
     }
 }
 
-# Internationalization
-# https://docs.djangoproject.com/en/1.7/topics/i18n/
+DEFAULT_AUTO_FIELD = "django.db.models.AutoField"
 
-LANGUAGE_CODE = 'en'
+LANGUAGE_CODE = "en"
 
-LANGUAGES = (
-    ('en', 'EN'),
-    ('fr', 'FR'),
-)
+LANGUAGES = [
+    ("en", "EN"),
+    ("fr", "FR"),
+]
 
-TIME_ZONE = 'UTC'
+TIME_ZONE = "UTC"
 
 USE_I18N = True
 
-USE_L10N = True
-
 USE_TZ = True
 
-
-# Static files (CSS, JavaScript, Images)
-# https://docs.djangoproject.com/en/1.7/howto/static-files/
-
-STATIC_URL = '/static/'
-MEDIA_URL = '/media/'
-
+STATIC_URL = "/static/"
+MEDIA_URL = "/media/"
+MEDIA_ROOT = os.path.join(tempfile.gettempdir(), "django_cms_plugin_tester_media")
 
 TEMPLATES = [
     {
-        'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
-        'OPTIONS': {
-            'context_processors': [
-                'django.contrib.auth.context_processors.auth',
-                'django.contrib.messages.context_processors.messages',
-                'django.core.context_processors.i18n',
-                'django.core.context_processors.debug',
-                'django.core.context_processors.request',
-                'django.core.context_processors.media',
-                'django.core.context_processors.csrf',
-                'django.core.context_processors.tz',
-                'sekizai.context_processors.sekizai',
-                'django.core.context_processors.static',
-                'cms.context_processors.cms_settings'
-            ],
-            'loaders': [
-                'django.template.loaders.filesystem.Loader',
-                'django.template.loaders.app_directories.Loader',
-                'django.template.loaders.eggs.Loader'
+        "BACKEND": "django.template.backends.django.DjangoTemplates",
+        "DIRS": [],
+        "APP_DIRS": True,
+        "OPTIONS": {
+            "context_processors": [
+                "django.template.context_processors.debug",
+                "django.template.context_processors.request",
+                "django.template.context_processors.i18n",
+                "django.template.context_processors.media",
+                "django.template.context_processors.static",
+                "django.template.context_processors.tz",
+                "django.contrib.auth.context_processors.auth",
+                "django.contrib.messages.context_processors.messages",
+                "sekizai.context_processors.sekizai",
+                "cms.context_processors.cms_settings",
             ],
         },
     },
 ]
 
-CMS_TEMPLATES = (
-    ## Customize this
-    ('page.html', 'Page'),
-)
+CMS_TEMPLATES = [
+    ("page.html", "Page"),
+]
+
+CMS_CONFIRM_VERSION4 = True  # needed by django-cms>=4, ignored by older versions
 
 CMS_LANGUAGES = {
-    ## Customize this
     1: [
         {
-            'redirect_on_fallback': True,
-            'code': 'fr',
-            'hide_untranslated': False,
-            'public': True,
-            'name': 'FR',
+            "code": "en",
+            "name": "EN",
+            "public": True,
+            "redirect_on_fallback": True,
+            "hide_untranslated": False,
         },
         {
-            'redirect_on_fallback': True,
-            'code': 'en',
-            'hide_untranslated': False,
-            'public': True,
-            'name': 'EN',
+            "code": "fr",
+            "name": "FR",
+            "public": True,
+            "redirect_on_fallback": True,
+            "hide_untranslated": False,
         },
     ],
-    'default': {
-        'redirect_on_fallback': True,
-        'public': True,
-        'hide_untranslated': False,
+    "default": {
+        "public": True,
+        "redirect_on_fallback": True,
+        "hide_untranslated": False,
     },
 }
